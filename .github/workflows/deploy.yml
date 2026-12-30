@@ -1,0 +1,35 @@
+name: Deploy HTML page
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      # CI: get the code and check it
+      - uses: actions/checkout@v6
+      - name: Check that the page has a title
+        run: grep -q "<title>" index.html
+
+      # CD: publish it
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: .
+      - name: Publish
+        id: deployment
+        uses: actions/deploy-pages@v4
+        
+        
+# .github/workflows/deploy.yml
+# https://s1-v-a.github.io/demo-practice/        
